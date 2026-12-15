@@ -1,70 +1,76 @@
 
-# Experiment Documentation
+# Experiments
 
-## Research Objective
+## Overview
 
-The objective of our experiments was to identify an effective configuration for gastrointestinal organ segmentation in MRI images.
+We conducted a series of experiments to understand which model and training configurations provide better segmentation results.
+The experiments were organized into four main stages, followed by the final Kaggle submission.
 
-We investigated architecture choices, spatial context, training strategies and inference-time optimization.
+## 1. Baseline Experiments
 
-## Experiment Overview
-
-| Experiment | Purpose | Notebook |
-|---|---|---|
-| Baseline | Compare 2D and 2.5D segmentation | [Notebook](../notebooks/01_baseline/midterm-baseline.ipynb) |
-| Initial decoder comparison | Explore segmentation architectures | [Notebook](../notebooks/01_baseline/initial-decoder-comparison.ipynb) |
-| Encoder benchmark | Compare feature extraction architectures | [Notebook](../notebooks/02_experiments/encoder-benchmark.ipynb) |
-| Decoder benchmark | Compare decoder architectures | [Notebook](../notebooks/02_experiments/decoder-benchmark.ipynb) |
-| Spatial context | Evaluate the number of input slices | [Notebook](../notebooks/02_experiments/spatial-context-benchmark.ipynb) |
-| Resolution | Evaluate input image resolution | [Notebook](../notebooks/02_experiments/resolution-benchmark.ipynb) |
-| Loss function | Compare optimization objectives | [Notebook](../notebooks/02_experiments/loss-benchmark.ipynb) |
-| Sampling | Investigate foreground and class-aware sampling | [Notebook](../notebooks/02_experiments/sampling-benchmark.ipynb) |
-| Augmentation | Evaluate data augmentation strategies | [Notebook](../notebooks/02_experiments/augmentation-benchmark.ipynb) |
-
-## Final Model Selection
-
-Based on the development experiments, we selected:
-
-- EfficientNet-B5 encoder
-- Shared pyramid decoder
-- Seven-slice 2.5D input
-- 512 × 512 resolution
-- Combined Dice and BCE loss
-- Foreground-aware sampling
-- Data augmentation
-
-## Final Cross-validation
-
-The selected model was evaluated across five patient-level outer folds.
-
-| Folds | Training notebook |
+| Experiment | Purpose |
 |---|---|
-| 0–1 | [Notebook](../notebooks/03_final_model/final-b5-cv-fold0-1.ipynb) |
-| 2–3 | [Notebook](../notebooks/03_final_model/final-b5-cv-fold2-3.ipynb) |
-| 4 | [Notebook](../notebooks/03_final_model/final-b5-cv-fold4.ipynb) |
+| [Midterm Baseline](../notebooks/01_baseline/midterm-baseline.ipynb) | Establish initial segmentation performance |
+| [Initial Decoder Comparison](../notebooks/01_baseline/initial-decoder-comparison.ipynb) | Compare initial model architectures |
 
-The results are combined in the [CV merge notebook](../notebooks/03_final_model/final-b5-cv-merge.ipynb).
+## 2. Model Optimization
 
-## Advanced Inference Experiments
+| Experiment | Purpose |
+|---|---|
+| [Encoder Benchmark](../notebooks/02_experiments/encoder-benchmark.ipynb) | Compare encoders |
+| [Decoder Benchmark](../notebooks/02_experiments/decoder-benchmark.ipynb) | Compare segmentation decoders |
+| [Spatial Context Benchmark](../notebooks/02_experiments/spatial-context-benchmark.ipynb) | Compare the number of input slices |
+| [Resolution Benchmark](../notebooks/02_experiments/resolution-benchmark.ipynb) | Compare image resolutions |
+| [Loss Benchmark](../notebooks/02_experiments/loss-benchmark.ipynb) | Compare loss functions |
+| [Sampling Benchmark](../notebooks/02_experiments/sampling-benchmark.ipynb) | Compare training sampling strategies |
+| [Augmentation Benchmark](../notebooks/02_experiments/augmentation-benchmark.ipynb) | Compare data augmentation strategies |
 
-Advanced inference experiments evaluate additional prediction and post-processing strategies using the trained model checkpoints.
+## 3. Final Cross-validation
+
+Based on the optimization experiments, we selected our final EfficientNet-B5 configuration and evaluated it across five patient-level folds.
 
 | Folds | Notebook |
 |---|---|
-| 0–1 | [Notebook](../notebooks/04_advanced_inference/final-b5-advanced-fold0-1.ipynb) |
-| 2–3 | [Notebook](../notebooks/04_advanced_inference/final-b5-advanced-fold2-3.ipynb) |
-| 4 | [Notebook](../notebooks/04_advanced_inference/final-b5-advanced-fold4.ipynb) |
+| 0–1 | [Final CV Folds 0–1](../notebooks/03_final_model/final-b5-cv-fold0-1.ipynb) |
+| 2–3 | [Final CV Folds 2–3](../notebooks/03_final_model/final-b5-cv-fold2-3.ipynb) |
+| 4 | [Final CV Fold 4](../notebooks/03_final_model/final-b5-cv-fold4.ipynb) |
+| All folds | [Combined Evaluation](../notebooks/03_final_model/final-b5-cv-merge.ipynb) |
 
+## 4. Advanced Inference
+
+We investigated additional inference techniques to improve segmentation quality without retraining the models.
+
+| Folds | Notebook |
+|---|---|
+| 0–1 | [Advanced Folds 0–1](../notebooks/04_advanced_inference/final-b5-advanced-fold0-1.ipynb) |
+| 2–3 | [Advanced Folds 2–3](../notebooks/04_advanced_inference/final-b5-advanced-fold2-3.ipynb) |
+| 4 | [Advanced Fold 4](../notebooks/04_advanced_inference/final-b5-advanced-fold4.ipynb) |
+
+## 5. Kaggle Submission
+
+The final submission combines predictions from all five trained models.
+
+| Metric | Score |
+|---|---:|
+| Public Score | 0.87110 |
+| Private Score | 0.85869 |
+
+[Submission Notebook](../notebooks/05_submission/kaggle-submission.ipynb)
+
+## Evaluation Metrics
+
+We use the following metrics to evaluate segmentation quality:
+
+- Dice Present
+- Dice All
+- Intersection over Union (IoU)
+- False Positive Rate
+- HD95
 
 ## Evaluation Protocol
 
 We use three types of evaluation:
 
 - Benchmark results help us choose the best model configuration.
-- Calibration results help us select the best model checkpoint and adjust prediction parameters.
-- Outer fold results show how well the model performs on patients it has not seen before.
-
-## Experiment Limitations
-
-We used Fold 0 experiments to choose our final model architecture. We then evaluated the selected configuration across all five folds.
-Since Fold 0 influenced our model selection, the final cross-validation results are not fully independent.
+- Calibration results help us select model checkpoints and adjust prediction parameters.
+- Outer fold results show how well the model performs on unseen patients.

@@ -1,9 +1,13 @@
-kaggle
+torch
+torchvision
+timm==1.0.27
 segmentation-models-pytorch
 albumentations
+numpy
+pandas
 scipy
 scikit-learn
-pandas
-numpy
 opencv-python-headless
 matplotlib
+tqdm
+kaggle

@@ -215,3 +215,6 @@ Fold 0 was used during model selection, so the cross-validation results are not 
 ## References
 
 - [UW-Madison GI Tract Image Segmentation](https://www.kaggle.com/competitions/uw-madison-gi-tract-image-segmentation)
+- [Bridging 2D and 3D Segmentation Networks for Computation-Efficient Volumetric Medical Image Segmentation](https://arxiv.org/abs/2010.06163)
+- [nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation](https://www.nature.com/articles/s41592-020-01008-z)
+- [EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks](https://arxiv.org/abs/1905.11946)

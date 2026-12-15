@@ -194,9 +194,10 @@ Adjust the input paths according to your Kaggle environment.
 
 ## Reproducibility
 
-The repository includes the model implementations, training configurations, experiment notebooks, and project documentation.
+The repository includes model implementations, training configurations, experiment notebooks, saved notebook outputs, and project documentation.
 
-Model checkpoints are stored privately on Kaggle. They can be recreated by running the training notebooks before performing inference.
+Model checkpoints are stored privately on Kaggle and can be recreated by running the training notebooks before performing inference.
+
 
 ## Limitations
 

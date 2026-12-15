@@ -1,13 +1,13 @@
 
-# Model Architecture and Pipeline
+# Model Architecture
 
 ## Overview
 
-The final model performs multi-class segmentation of gastrointestinal organs in abdominal MRI images using a 2.5D approach.
+Our final segmentation model combines seven-slice 2.5D input, an EfficientNet-B5 encoder, a shared pyramid decoder, and an additional organ presence classifier.
 
-Instead of processing each MRI slice independently, the model receives seven neighboring slices and predicts segmentation masks for the central slice.
+The model predicts segmentation masks for the large bowel, small bowel, and stomach.
 
-## Architecture
+## Architecture Diagram
 
 ```mermaid
 flowchart TD
@@ -20,71 +20,62 @@ flowchart TD
     B --> H[Organ Presence Classifier]
 ```
 
-### Input
+## 2.5D Input
 
-- Seven neighboring MRI slices
-- Resolution: 512 × 512
-- Normalized pixel intensities
+The model receives seven neighboring MRI slices instead of a single image.
 
-### Encoder
+This provides additional spatial information and helps the model understand the structure of the organs.
 
-EfficientNet-B5 extracts hierarchical features from MRI images.
+The segmentation masks are predicted for the central slice.
 
-Pretrained ImageNet weights are used to initialize the encoder.
+## Encoder
 
-### Decoder
+EfficientNet-B5 extracts image features at different spatial scales.
 
-The shared pyramid decoder combines features from different encoder levels and restores spatial information required for pixel-level segmentation.
+It was selected based on our encoder comparison experiments.
 
-### Output
+## Shared Pyramid Decoder
 
-The model predicts three segmentation masks:
+The decoder combines features from different encoder levels to reconstruct detailed segmentation masks.
 
-- Large bowel
-- Small bowel
-- Stomach
+A shared decoder is used to predict all three organ masks.
 
-An organ presence classifier estimates whether each organ is present in the central slice.
+## Organ Presence Classifier
 
-## Training Strategy
+An additional classification head predicts whether each organ is present in the target slice.
 
-The training pipeline uses:
+This helps the model learn organ presence and reduce incorrect segmentation predictions.
 
-- AdamW optimizer
-- Dice and Binary Cross-Entropy loss
-- Data augmentation
-- Foreground-aware sampling
-- Increased sampling of small bowel examples
-- Early stopping
-- Best-checkpoint selection
+## Final Configuration
 
-## Cross-validation
+| Parameter | Value |
+|---|---|
+| Encoder | EfficientNet-B5 |
+| Decoder | Shared Pyramid Decoder |
+| Input slices | 7 |
+| Image size | 512 × 512 |
+| Segmentation classes | 3 |
+| Auxiliary task | Organ presence classification |
+| Cross-validation folds | 5 |
 
-We use five outer folds grouped by patient.
+## Training and Evaluation
 
-For each fold, the data is divided into:
+Each fold contains separate groups of patients for:
 
-1. Training patients
-2. Inner calibration patients
-3. Held-out outer evaluation patients
+- Training the model
+- Selecting the best checkpoint and prediction parameters
+- Evaluating performance on unseen patients
 
-The inner calibration set is used for checkpoint selection and inference parameter optimization.
+## Advanced Inference
 
-The outer fold is used for final evaluation.
+We explored additional techniques to improve predictions:
 
-## Post-processing
+- Test-time augmentation
+- Prediction parameter optimization
+- Optional 3D filtering
 
-The inference pipeline includes:
+These techniques use existing trained models without additional training.
 
-- Test-Time Augmentation
-- Probability thresholding
-- Organ-presence gating
-- Small-component removal
+## Final Ensemble
 
-Advanced experiments additionally investigate 3D connected-component filtering.
-
-## Evaluation
-
-Predicted masks are restored to their original image resolution and evaluated using Dice, IoU, Precision, Recall, False Positive Rate and HD95.
-
-Out-of-fold predictions are combined to obtain the final cross-validation results.
+Predictions from the five trained models are combined to produce the final Kaggle submission.

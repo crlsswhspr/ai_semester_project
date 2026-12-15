@@ -1,82 +1,216 @@
-# UW-Madison GI Tract Image Segmentation
+
+# GI Tract MRI Segmentation
+
+**AI Semester Project | Ukrainian Catholic University | 2026**
 
 ## Project Overview
 
-This project focuses on automatic segmentation of gastrointestinal (GI) organs in MRI scans using deep learning.
+This project focuses on automatic segmentation of gastrointestinal organs in abdominal MRI images:
 
-The goal is to segment three organs:
 - Large bowel
 - Small bowel
 - Stomach
 
-Automated segmentation may help reduce manual annotation effort and support research into MRI-guided radiation therapy.
+Our goal is to explore how model architecture, spatial context, training strategies, and inference techniques affect segmentation quality.
+
+We started with baseline models, conducted a series of optimization experiments, trained our final model using five-fold cross-validation, and evaluated the solution on Kaggle.
 
 ## Dataset
 
-We use the [UW-Madison GI Tract Image Segmentation](https://www.kaggle.com/competitions/uw-madison-gi-tract-image-segmentation) dataset from Kaggle.
+We use the [UW-Madison GI Tract Image Segmentation dataset](https://www.kaggle.com/competitions/uw-madison-gi-tract-image-segmentation).
 
-The training dataset contains MRI slices with ground-truth segmentation masks encoded using Run-Length Encoding (RLE).
+The dataset contains:
 
-## Methods
+- 85 patients
+- 38,496 MRI slices
+- Three segmentation classes
+- Masks encoded using Run-Length Encoding (RLE)
 
-We compare two main approaches:
+Data splitting is performed at the patient level to avoid data leakage.
 
-### 1. 2D U-Net Baseline
-- Input: one MRI slice.
-- Architecture: U-Net with a pretrained ResNet34 encoder.
-- Loss function: Dice loss.
+See [Dataset Information](data/README.md).
 
-### 2. 2.5D U-Net
-- Input: three neighboring MRI slices used as input channels.
-- Architecture: U-Net with a pretrained ResNet34 encoder.
-- Loss function: combined Dice and Binary Cross-Entropy (BCE).
+## Methodology
 
-We use five-fold cross-validation grouped by patient to reduce data leakage between training and validation sets.
+### 1. Baseline Models
 
-## Evaluation
+We started with 2D and 2.5D segmentation models based on U-Net and ResNet34.
 
-The primary evaluation metric is the Dice coefficient.
+### 2. Model Optimization
 
-The notebook calculates Dice scores for:
-- Large bowel
-- Small bowel
-- Stomach
+We conducted experiments to compare:
 
-Out-of-fold (OOF) predictions are used to compare the two approaches.
+- Encoders
+- Decoders
+- Spatial context
+- Image resolution
+- Loss functions
+- Sampling strategies
+- Data augmentation
 
-## Repository Contents
+### 3. Final Model
 
-- `GI_Tract_Midterm.ipynb` — notebook containing data download, preprocessing, model training, and evaluation.
-- `README.md` — project overview and instructions.
+Based on our experiments, we selected the following configuration:
 
-Training logs, model checkpoints, and OOF prediction files stored separately in Google Drive.
+| Component | Configuration |
+|---|---|
+| Encoder | EfficientNet-B5 |
+| Decoder | Shared Pyramid Decoder |
+| Input | Seven-slice 2.5D |
+| Image resolution | 512 × 512 |
+| Output classes | 3 |
+| Auxiliary task | Organ presence classification |
+| Evaluation | 5-fold patient-level cross-validation |
 
-## Requirements
+### 4. Advanced Inference
 
-The notebook is designed for Google Colab and uses Python.
+We explored additional inference techniques, including test-time augmentation and 3D filtering, to improve predictions without retraining the models.
 
-Main dependencies include:
-- PyTorch
-- pandas
-- NumPy
-- OpenCV
-- Matplotlib
-- Kaggle CLI
+### 5. Kaggle Submission
 
-The notebook contains the required setup and import cells.
+Predictions from the five trained models were combined to generate the final competition submission.
+
+## Project Pipeline
+
+```mermaid
+flowchart TD
+    A[MRI Dataset] --> B[Data Preprocessing]
+    B --> C[Baseline Models]
+    C --> D[Model Optimization]
+    D --> E[Final EfficientNet-B5 Model]
+    E --> F[5-fold Cross-validation]
+    F --> G[Advanced Inference]
+    G --> H[Model Ensemble]
+    H --> I[Kaggle Submission]
+```
+
+## Results
+
+### Cross-validation Results
+
+The following results were obtained by combining the evaluation results from all five folds of the original final model.
+
+| Organ | Dice Present | Dice All |
+|---|---:|---:|
+| Large bowel | 0.8384 | 0.8793 |
+| Small bowel | 0.7430 | 0.8631 |
+| Stomach | 0.8413 | 0.9379 |
+| **Macro Average** | **0.8076** | **0.8934** |
+
+Additional metrics:
+
+| Metric | Result |
+|---|---:|
+| Macro IoU Present | 0.7119 |
+| False Positive Rate | 0.0730 |
+| HD95 (2D) | 18.5583 mm |
+
+Detailed results are available in the [Final CV Merge Notebook](notebooks/03_final_model/final-b5-cv-merge.ipynb).
+
+### Kaggle Results
+
+Our final ensemble achieved the following competition scores:
+
+| Metric | Score |
+|---|---:|
+| **Public Score** | **0.87110** |
+| **Private Score** | **0.85869** |
+
+The submission was successfully evaluated by Kaggle.
+
+![Kaggle Submission Results](results/kaggle-score.png)
+
+See the [Kaggle Submission Notebook](notebooks/05_submission/kaggle-submission.ipynb).
+
+## Repository Structure
+
+| Directory | Description |
+|---|---|
+| `notebooks/01_baseline/` | Initial segmentation experiments |
+| `notebooks/02_experiments/` | Model optimization |
+| `notebooks/03_final_model/` | Final training and evaluation |
+| `notebooks/04_advanced_inference/` | Inference improvements |
+| `notebooks/05_submission/` | Kaggle submission pipeline |
+| `data/` | Dataset information |
+| `models/` | Model checkpoint information |
+| `docs/` | Project documentation |
+| `results/` | Experimental results |
 
 ## How to Run
 
-1. Open the notebook in Google Colab.
-2. Select a GPU runtime if available.
-3. Accept the rules of the Kaggle competition.
-4. Add a Colab Secret named `KAGGLE_API_TOKEN` containing your Kaggle API token.
-5. Enable access to that secret for the notebook.
-6. Run the notebook cells in order to download the dataset, preprocess the data, train the models, and evaluate the predictions.
+### Step 1. Dataset and Environment
 
-## Team
+Obtain access to the competition dataset on Kaggle.
 
-- Anastasiia Yosypiv
-- Jiya Lal
+The notebooks were developed using Google Colab and Kaggle with GPU acceleration.
 
-AI Semester Project, Ukrainian Catholic University, 2026.
+Main dependencies can be installed using:
+
+```bash
+pip install -r requirements.txt
+```
+
+Additional setup instructions are provided in the notebooks.
+
+### Step 2. Baseline Experiments
+
+Run the notebooks in `notebooks/01_baseline/` using Google Colab with GPU acceleration.
+
+Configure the Kaggle API token when required.
+
+### Step 3. Model Optimization
+
+Run the notebooks in `notebooks/02_experiments/`.
+
+Start with the encoder benchmark, followed by the remaining optimization experiments.
+
+Attach the competition dataset and previous experiment outputs where required.
+
+### Step 4. Final Model Training
+
+Run the three training notebooks in `notebooks/03_final_model/`.
+
+Folds 0–3 use a maximum of 10 epochs, while Fold 4 uses a maximum of 8 epochs.
+
+Early stopping patience is set to 4.
+
+Save the generated checkpoints and training outputs.
+
+### Step 5. Final Evaluation
+
+Run `final-b5-cv-merge.ipynb` using the outputs from all five folds.
+
+### Step 6. Advanced Inference
+
+Run the notebooks in `notebooks/04_advanced_inference/` using the corresponding trained models.
+
+No additional training is required.
+
+### Step 7. Kaggle Submission
+
+Run `notebooks/05_submission/kaggle-submission.ipynb` using the checkpoints and inference configurations from all five folds.
+
+Adjust the input paths according to your Kaggle environment.
+
+## Reproducibility
+
+The repository includes the model implementations, training configurations, experiment notebooks, and project documentation.
+
+Model checkpoints are stored privately on Kaggle. They can be recreated by running the training notebooks before performing inference.
+
+## Limitations
+
+Fold 0 was used during model selection, so the cross-validation results are not fully independent. The project is intended for academic research.
+
+## Documentation
+
+- [Model Architecture](docs/architecture.md)
+- [Experiments](docs/experiments.md)
+- [AI Usage](docs/ai_usage.md)
+- [Team Contributions](docs/contributions.md)
+- [Model Checkpoints](models/README.md)
+- [Experimental Results](results/README.md)
+
+## References
+
+- [UW-Madison GI Tract Image Segmentation](https://www.kaggle.com/competitions/uw-madison-gi-tract-image-segmentation)

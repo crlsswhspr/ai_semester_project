@@ -3,15 +3,16 @@
 
 ## Data Source
 
-This project uses the UW-Madison GI Tract Image Segmentation dataset.
+This project uses the [UW-Madison GI Tract Image Segmentation dataset](https://www.kaggle.com/competitions/uw-madison-gi-tract-image-segmentation).
 
-Competition page:
+## Dataset Overview
 
-https://www.kaggle.com/competitions/uw-madison-gi-tract-image-segmentation
+- 85 patients
+- 38,496 MRI slices
+- Grayscale abdominal MRI images
+- Three segmentation classes
 
-## Dataset Description
-
-The dataset contains abdominal MRI slices and segmentation annotations for three gastrointestinal organs:
+The target organs are:
 
 - Large bowel
 - Small bowel
@@ -19,17 +20,35 @@ The dataset contains abdominal MRI slices and segmentation annotations for three
 
 Segmentation masks are provided using Run-Length Encoding (RLE).
 
+## Data Access
+
+The dataset is available through Kaggle.
+
+To access it:
+
+1. Open the competition page.
+2. Accept the competition rules.
+3. Download the dataset or attach it to a Kaggle notebook.
+
+The dataset can also be downloaded using the Kaggle API:
+
+```bash
+kaggle competitions download -c uw-madison-gi-tract-image-segmentation
+```
+
 ## Data Preprocessing
 
 The preprocessing pipeline includes:
 
-- MRI image loading
+- Loading MRI images
+- Image normalization
 - RLE mask decoding
-- Intensity normalization
-- Image resizing
+- Image and mask resizing
 - Neighboring slice selection
-- Patient-level data splitting
+- Data augmentation during training
 
-## Data Storage
+## Data Splitting
 
-Raw MRI images and downloaded datasets are not included in this repository due to their size and data-use restrictions.
+We use patient-level splitting to keep images from the same patient within the same data subset.
+
+The final model is evaluated using five-fold cross-validation.
